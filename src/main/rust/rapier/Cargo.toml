@@ -1,0 +1,36 @@
+[package]
+name = "sable_rapier"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+marten.workspace = true
+
+fern.workspace = true
+jni.workspace = true
+colored.workspace = true
+log.workspace = true
+humantime.workspace = true
+
+# PORT-26.3: double precision (the fork's rapier3d-f64, imported under the same name). Bodies sit in Rapier at their world
+# coordinates; in single precision their movement was rounded to steps that grow with the distance from 0 (0.14 block
+# at 100,000 out), so slow movement was lost far out. The f64 crate has no SIMD features in this fork.
+rapier3d = { package = "rapier3d-f64", git = "https://github.com/ryanhcode/rapier", rev = "38e92f117590862481a53df6fc69a5d893e29186", features = [
+    "parallel",
+] }
+#rapier3d = { version = "0.26.1", features = [ "simd-stable" ] }
+
+rayon = "1.10.0"
+dashmap = "7.0.0-rc2"
+
+[lib]
+crate-type = ["cdylib", "lib"]
+name = "sable_rapier"
+path = "src/lib.rs"
+
+[[bench]]
+name = "collision_benchmark"
+harness = false
+
+[dev-dependencies]
+criterion = "0.8.2"
